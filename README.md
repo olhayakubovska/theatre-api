@@ -50,3 +50,17 @@ Catalogue endpoints are public. Reservations and tickets require JWT authenticat
 ```bash
 python manage.py test
 ```
+
+## Screenshots
+
+### API Root
+
+![API Root](screenshots/api-root.png)
+
+### Play List
+
+![Play List](screenshots/plays-list.png)
+
+### JWT Protection
+
+![Unauthorized reservation access](screenshots/reservation-401.png)
