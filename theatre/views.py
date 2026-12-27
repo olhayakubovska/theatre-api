@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework import mixins
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import GenericViewSet
 
 from theatre.models import (
@@ -40,6 +40,9 @@ class PlayViewSet(
 ):
     queryset = Play.objects.all()
     serializer_class = PlaySerializer
+    filterset_fields = ["genres", "actors"]
+    search_fields = ["title", "description"]
+    ordering_fields = ["title", "id"]
 
 
 class ActorViewSet(
@@ -67,6 +70,9 @@ class PerformanceViewSet(
 ):
     queryset = Performance.objects.all()
     serializer_class = PerformanceSerializer
+    filterset_fields = ["play", "theatre_hall", "show_time"]
+    search_fields = ["play__title", "theatre_hall__name"]
+    ordering_fields = ["show_time", "id"]
 
 
 class ReservationViewSet(
@@ -80,6 +86,11 @@ class ReservationViewSet(
     serializer_class = ReservationSerializer
 
     def get_queryset(self):
+        if (
+            getattr(self, "swagger_fake_view", False)
+            or not self.request.user.is_authenticated
+        ):
+            return Reservation.objects.none()
         Reservation.expire_overdue()
         return Reservation.objects.filter(user=self.request.user)
 
@@ -98,6 +109,11 @@ class TicketViewSet(
     serializer_class = TicketSerializer
 
     def get_queryset(self):
+        if (
+            getattr(self, "swagger_fake_view", False)
+            or not self.request.user.is_authenticated
+        ):
+            return Ticket.objects.none()
         Reservation.expire_overdue()
         return Ticket.objects.filter(reservation__user=self.request.user)
 

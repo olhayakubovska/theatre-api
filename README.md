@@ -1,49 +1,86 @@
 # Theatre Reservation API
 
-A Django REST Framework API for browsing theatre performances and managing ticket reservations.
+A Django REST Framework API for theatre catalogues, performances, JWT authentication, and ticket reservations.
 
 ## Features
 
-- Browse plays, actors, genres, halls, and performances.
-- Authenticate with JWT.
+- Browse plays, actors, genres, theatre halls, and performances.
+- Register users by email and authenticate with JWT.
+- Manage the current user's profile and password.
 - Create and manage personal reservations and tickets.
-- Prevent duplicate seat reservations.
-- Automatically expire overdue reservations.
+- Validate theatre hall seats and prevent duplicate reservations.
+- Automatically expire overdue reservations and release tickets.
+- Filter and search plays and performances.
+- Use Swagger/OpenAPI documentation.
+- Run PostgreSQL with Docker Compose.
 
 ## Run locally
+
+PostgreSQL must be running and configured in `.env`.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+cp .env.example .env
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
+## Run with Docker
+
+Docker must be installed.
+
+```bash
+cp .env.example .env
+docker compose build
+docker compose up
+```
+
+The API is available at `http://127.0.0.1:8000/api/v1/` and PostgreSQL uses Docker volume `postgres_data`.
+
 ## API and Admin
 
 - API: `http://127.0.0.1:8000/api/v1/`
-- Admin: `http://127.0.0.1:8000/admin/`
-- JWT token: `POST http://127.0.0.1:8000/api/v1/token/`
-- Refresh token: `POST http://127.0.0.1:8000/api/v1/token/refresh/`
+- Swagger: `http://127.0.0.1:8000/api/doc/swagger/`
+- OpenAPI schema: `http://127.0.0.1:8000/api/schema/`
+- Django Admin: `http://127.0.0.1:8000/admin/`
 
-Send credentials to the token endpoint:
+## Getting access
 
-```json
-{
-  "username": "YOUR_USERNAME",
-  "password": "YOUR_PASSWORD"
-}
+Register a user with email and password:
+
+```text
+POST /api/user/register/
 ```
 
-Use the returned `access` token as a Bearer header:
+Get a JWT access token:
+
+```text
+POST /api/user/token/
+```
+
+Refresh or verify a token:
+
+```text
+POST /api/user/token/refresh/
+POST /api/user/token/verify/
+```
+
+Manage the current authenticated user:
+
+```text
+GET/PATCH /api/user/me/
+```
+
+Use the returned access token:
 
 ```text
 Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-Catalogue endpoints are public. Reservations and tickets require JWT authentication and can be accessed only by their owner.
+Catalogue endpoints are public. Reservations and tickets require JWT authentication.
 
 ## Tests
 

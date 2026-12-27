@@ -1,8 +1,4 @@
 from rest_framework import serializers
-from theatre.models import TheatreHall
-
-
-from rest_framework import serializers
 
 from theatre.models import (
     Actor,

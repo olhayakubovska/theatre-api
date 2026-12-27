@@ -12,7 +12,7 @@ from theatre.models import Performance, Play, Reservation, TheatreHall, Ticket
 class ReservationExpirationTests(TestCase):
     def test_expire_overdue_deletes_tickets_and_updates_status(self):
         user = get_user_model().objects.create_user(
-            username="test-user", password="password"
+            email="test@example.com", password="password"
         )
         play = Play.objects.create(title="Test play", description="Test")
         hall = TheatreHall.objects.create(name="Test hall", rows=5, seats_in_row=10)
@@ -44,11 +44,11 @@ class ReservationExpirationTests(TestCase):
 class ReservationAPITests(APITestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(
-            username="authorized-user",
+            email="authorized@example.com",
             password="password",
         )
         self.other_user = get_user_model().objects.create_user(
-            username="other-user",
+            email="other@example.com",
             password="password",
         )
         self.own_reservation = Reservation.objects.create(
@@ -64,17 +64,14 @@ class ReservationAPITests(APITestCase):
 
     def test_reservation_list_requires_authentication(self):
         response = self.client.get("/api/v1/reservations/")
-
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_ticket_list_requires_authentication(self):
         response = self.client.get("/api/v1/tickets/")
-
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_authenticated_user_sees_only_own_reservations(self):
         self.client.force_authenticate(user=self.user)
-
         response = self.client.get("/api/v1/reservations/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -83,7 +80,6 @@ class ReservationAPITests(APITestCase):
 
     def test_authenticated_user_can_create_reservation(self):
         self.client.force_authenticate(user=self.user)
-
         response = self.client.post("/api/v1/reservations/", {}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -92,8 +88,8 @@ class ReservationAPITests(APITestCase):
 
     def test_jwt_authorized_user_can_access_reservations(self):
         token_response = self.client.post(
-            "/api/v1/token/",
-            {"username": "authorized-user", "password": "password"},
+            "/api/user/token/",
+            {"email": "authorized@example.com", "password": "password"},
             format="json",
         )
         self.assertEqual(token_response.status_code, status.HTTP_200_OK)
@@ -103,3 +99,57 @@ class ReservationAPITests(APITestCase):
         response = self.client.get("/api/v1/reservations/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+
+class UserAndFilteringAPITests(APITestCase):
+    def test_user_registration(self):
+        response = self.client.post(
+            "/api/user/register/",
+            {"email": "new-user@example.com", "password": "Strong-password-123"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(
+            get_user_model().objects.filter(email="new-user@example.com").exists()
+        )
+
+    def test_swagger_schema_is_available(self):
+        response = self.client.get("/api/schema/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_play_search_filter_is_available(self):
+        Play.objects.create(title="Hamlet", description="A tragedy")
+        Play.objects.create(title="Comedy", description="A comedy")
+
+        response = self.client.get("/api/v1/plays/?search=Hamlet")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["title"], "Hamlet")
+
+
+class ManageUserAPITests(APITestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            email="profile@example.com",
+            password="old-password",
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_manage_user_returns_current_user(self):
+        response = self.client.get("/api/user/me/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["id"], self.user.id)
+
+    def test_manage_user_updates_password(self):
+        response = self.client.patch(
+            "/api/user/me/",
+            {"password": "new-password"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("new-password"))
