@@ -25,6 +25,25 @@ python manage.py runserver
 
 - API: `http://127.0.0.1:8000/api/v1/`
 - Admin: `http://127.0.0.1:8000/admin/`
+- JWT token: `POST http://127.0.0.1:8000/api/v1/token/`
+- Refresh token: `POST http://127.0.0.1:8000/api/v1/token/refresh/`
+
+Send credentials to the token endpoint:
+
+```json
+{
+  "username": "YOUR_USERNAME",
+  "password": "YOUR_PASSWORD"
+}
+```
+
+Use the returned `access` token as a Bearer header:
+
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+Catalogue endpoints are public. Reservations and tickets require JWT authentication and can be accessed only by their owner.
 
 ## Tests
 
