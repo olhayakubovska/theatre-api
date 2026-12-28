@@ -1,103 +1,54 @@
 # Theatre Reservation API
 
-A Django REST Framework API for theatre catalogues, performances, JWT authentication, and ticket reservations.
+A Django REST Framework API for browsing theatre performances and booking tickets.
 
 ## Features
 
-- Browse plays, actors, genres, theatre halls, and performances.
-- Register users by email and authenticate with JWT.
-- Manage the current user's profile and password.
-- Create and manage personal reservations and tickets.
-- Validate theatre hall seats and prevent duplicate reservations.
-- Automatically expire overdue reservations and release tickets.
-- Filter and search plays and performances.
-- Use Swagger/OpenAPI documentation.
-- Run PostgreSQL with Docker Compose.
-
-## Run locally
-
-PostgreSQL must be running and configured in `.env`.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
+- Theatre catalogue: plays, actors, genres, halls, and performances.
+- Email registration and JWT authentication.
+- User-owned reservations and tickets with seat validation.
+- Duplicate-seat prevention and automatic reservation expiration.
+- Search, filtering, Swagger UI, and Django Admin.
 
 ## Run with Docker
 
-Docker must be installed.
+Requires Docker. Create `.env` from `.env.example`, then run:
 
 ```bash
 cp .env.example .env
-docker compose build
-docker compose up
+docker compose up --build
 ```
 
-The API is available at `http://127.0.0.1:8000/api/v1/` and PostgreSQL uses Docker volume `postgres_data`.
+## Access
 
-## API and Admin
+- API: [http://localhost:8000/api/v1/](http://localhost:8000/api/v1/)
+- Swagger: [http://localhost:8000/api/doc/swagger/](http://localhost:8000/api/doc/swagger/)
+- Admin: [http://localhost:8000/admin/](http://localhost:8000/admin/)
+- Register: `POST /api/user/register/`
+- Get JWT: `POST /api/user/token/`
 
-- API: `http://127.0.0.1:8000/api/v1/`
-- Swagger: `http://127.0.0.1:8000/api/doc/swagger/`
-- OpenAPI schema: `http://127.0.0.1:8000/api/schema/`
-- Django Admin: `http://127.0.0.1:8000/admin/`
+Send the returned token as `Authorization: Bearer <access-token>`. Catalogue endpoints are public; reservations and tickets require authentication.
 
-## Getting access
+## Public endpoints
 
-Register a user with email and password:
+These `GET` endpoints can be opened without signing in:
 
-```text
-POST /api/user/register/
-```
+- `GET /api/v1/plays/` and `/api/v1/plays/{id}/`
+- `GET /api/v1/actors/` and `/api/v1/actors/{id}/`
+- `GET /api/v1/genres/` and `/api/v1/genres/{id}/`
+- `GET /api/v1/theatrehalls/` and `/api/v1/theatrehalls/{id}/`
+- `GET /api/v1/performances/` and `/api/v1/performances/{id}/`
 
-Get a JWT access token:
+## Screenshots
 
-```text
-POST /api/user/token/
-```
+![Browsable API root](screenshots/api-root.png)
 
-Refresh or verify a token:
+![Play catalogue](screenshots/plays-list.png)
 
-```text
-POST /api/user/token/refresh/
-POST /api/user/token/verify/
-```
-
-Manage the current authenticated user:
-
-```text
-GET/PATCH /api/user/me/
-```
-
-Use the returned access token:
-
-```text
-Authorization: Bearer YOUR_ACCESS_TOKEN
-```
-
-Catalogue endpoints are public. Reservations and tickets require JWT authentication.
+![Authentication required for reservations](screenshots/reservation-401.png)
 
 ## Tests
 
 ```bash
-python manage.py test
+docker compose exec app python manage.py test
 ```
-
-## Screenshots
-
-### API Root
-
-![API Root](screenshots/api-root.png)
-
-### Play List
-
-![Play List](screenshots/plays-list.png)
-
-### JWT Protection
-
-![Unauthorized reservation access](screenshots/reservation-401.png)
