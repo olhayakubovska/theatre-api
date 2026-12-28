@@ -107,7 +107,7 @@ class Reservation(models.Model):
         now = timezone.now()
         overdue = cls.objects.filter(
             expires_at__lte=now,
-            status__in=[cls.Status.PENDING, cls.Status.CONFIRMED],
+            status=cls.Status.PENDING,
         )
 
         ids = list(overdue.values_list("id", flat=True))

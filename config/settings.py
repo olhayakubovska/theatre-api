@@ -1,6 +1,8 @@
 from pathlib import Path
 import os
 
+from datetime import timedelta
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -40,6 +42,10 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=35),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+}
 
 TEMPLATES = [
     {

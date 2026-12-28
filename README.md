@@ -24,20 +24,19 @@ docker compose up --build
 - API: [http://localhost:8000/api/v1/](http://localhost:8000/api/v1/)
 - Swagger: [http://localhost:8000/api/doc/swagger/](http://localhost:8000/api/doc/swagger/)
 - Admin: [http://localhost:8000/admin/](http://localhost:8000/admin/)
-- Register: `POST /api/user/register/`
-- Get JWT: `POST /api/user/token/`
-
-Send the returned token as `Authorization: Bearer <access-token>`. Catalogue endpoints are public; reservations and tickets require authentication.
 
 ## Public endpoints
 
-These `GET` endpoints can be opened without signing in:
+Public catalogue GET endpoints (list and detail): `/api/v1/plays/`, `/api/v1/actors/`, `/api/v1/genres/`, `/api/v1/theatrehalls/`, `/api/v1/performances/`.
 
-- `GET /api/v1/plays/` and `/api/v1/plays/{id}/`
-- `GET /api/v1/actors/` and `/api/v1/actors/{id}/`
-- `GET /api/v1/genres/` and `/api/v1/genres/{id}/`
-- `GET /api/v1/theatrehalls/` and `/api/v1/theatrehalls/{id}/`
-- `GET /api/v1/performances/` and `/api/v1/performances/{id}/`
+## Register and authenticate
+
+1. Register: `POST /api/user/register/` with `{"email":"you@example.com","password":"your-password"}`.
+2. Get tokens: `POST /api/user/token/` with the same credentials.
+3. Use the `access` token: `Authorization: Bearer <access-token>`.
+4. Renew it when needed: `POST /api/user/token/refresh/` with `{"refresh":"<refresh-token>"}`.
+
+Reservations, tickets, and the user profile require authentication.
 
 ## Screenshots
 

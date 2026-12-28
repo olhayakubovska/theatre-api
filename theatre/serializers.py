@@ -54,13 +54,6 @@ class PerformanceSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class ReservationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Reservation
-        fields = "__all__"
-        read_only_fields = ["user", "created_at", "status", "expires_at"]
-
-
 class TicketSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
@@ -95,3 +88,12 @@ class TicketSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+
+
+class ReservationSerializer(serializers.ModelSerializer):
+    tickets = TicketSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Reservation
+        fields = ["id", "created_at", "expires_at", "status", "user", "tickets"]
+        read_only_fields = ["user", "created_at", "status", "expires_at"]
