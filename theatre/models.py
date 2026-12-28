@@ -1,4 +1,13 @@
+from datetime import timedelta
+
 from django.db import models
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+from django.conf import settings
+
+
+def default_reservation_expiration():
+    return timezone.now() + timedelta(minutes=15)
 
 
 class Actor(models.Model):
@@ -31,6 +40,19 @@ class TheatreHall(models.Model):
     rows = models.PositiveIntegerField()
     seats_in_row = models.PositiveIntegerField()
 
+    def clean(self):
+        super().clean()
+
+        if self.rows < 1:
+            raise ValidationError(
+                {"rows": "The number of rows must be greater than zero."}
+            )
+
+        if self.seats_in_row < 1:
+            raise ValidationError(
+                {"seats_in_row": "The number of seats must be greater than zero."}
+            )
+
     def __str__(self):
         return self.name
 
@@ -53,13 +75,47 @@ class Performance(models.Model):
 class Reservation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     user = models.ForeignKey(
-        "auth.User",
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="reservations",
+    )
+    expires_at = models.DateTimeField(
+        default=default_reservation_expiration,
+        help_text="The reservation is expired after this time.",
+    )
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        CONFIRMED = "CONFIRMED", "Confirmed"
+        CANCELLED = "CANCELLED", "Cancelled"
+        EXPIRED = "EXPIRED", "Expired"
+
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
     )
 
     def __str__(self):
         return f"Reservation #{self.pk}"
+
+    def is_expired(self):
+        return timezone.now() > self.expires_at
+
+    @classmethod
+    def expire_overdue(cls):
+        now = timezone.now()
+        overdue = cls.objects.filter(
+            expires_at__lte=now,
+            status=cls.Status.PENDING,
+        )
+
+        ids = list(overdue.values_list("id", flat=True))
+        if not ids:
+            return 0
+
+        Ticket.objects.filter(reservation_id__in=ids).delete()
+        return overdue.update(status=cls.Status.EXPIRED)
 
 
 class Ticket(models.Model):
@@ -78,3 +134,11 @@ class Ticket(models.Model):
 
     def __str__(self):
         return f"{self.performance}: row {self.row}, seat {self.seat}"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["performance", "row", "seat"],
+                name="unique_seat_per_performance",
+            )
+        ]
