@@ -40,11 +40,11 @@ Reservations, tickets, and the user profile require authentication.
 
 ## Screenshots
 
-![Browsable API root](screenshots/api-root.png)
+![Browsable API root](https://raw.githubusercontent.com/olhayakubovska/theatre-api/develop/screenshots/api-root.png)
 
-![Play catalogue](screenshots/plays-list.png)
+![Play catalogue](https://raw.githubusercontent.com/olhayakubovska/theatre-api/develop/screenshots/plays-list.png)
 
-![Authentication required for reservations](screenshots/reservation-401.png)
+![Authentication required for reservations](https://raw.githubusercontent.com/olhayakubovska/theatre-api/develop/screenshots/reservation-401.png)
 
 ## Tests
 
